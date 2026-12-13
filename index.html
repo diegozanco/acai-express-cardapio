@@ -216,6 +216,9 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 .field input[aria-invalid=true]{box-shadow:inset 0 0 0 2.5px var(--punch)}
 .err{margin:6px 0 0;font-size:14px;font-weight:750;color:var(--punch)}
 .btn.wa.wait{background:#4a8f75}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:12px;align-items:start}
+.row label{display:flex;flex-direction:column;gap:1px}
+.row .req{margin-left:0}
 .check{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:12px 14px;border-radius:14px;background:var(--paper);font-weight:700;font-size:15px;line-height:1.35;cursor:pointer}
 .check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--plum)}
 .pays{display:flex;gap:8px;flex-wrap:wrap}
@@ -615,9 +618,11 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
       (t.fee ? '<span class="hint num">Faltam ' + money(M.freeFrom - t.sub) + ' para a entrega grátis.</span>' : '') +
       '<div class="grand"><span>Total</span><span class="num">' + money(t.total) + '</span></div></div></div>';
     h += '<a class="btn ghost" href="#cardapio">Adicionar outro copo</a>';
-    h += '<form class="form" id="form" autocomplete="on" onsubmit="return false"><h2>Entrega</h2><p class="help">O bairro é obrigatório. O resto é opcional e vai junto na mensagem.</p>' +
-      '<div class="field"><label for="f-name">Nome</label><input id="f-name" name="name" autocomplete="name" value="' + esc(f.name || '') + '"></div>' +
-      '<div class="field"><label for="f-addr">Rua, número e complemento</label><textarea id="f-addr" name="addr" autocomplete="street-address" placeholder="Ex.: Rua das Flores, 120, apto 4">' + esc(f.addr || '') + '</textarea></div>' +
+    h += '<form class="form" id="form" autocomplete="on" onsubmit="return false"><h2>Entrega</h2><p class="help">Nome, rua, número e bairro são obrigatórios. O resto é opcional.</p>' +
+      '<div class="field"><label for="f-name">Nome <span class="req">obrigatório</span></label><input id="f-name" name="name" autocomplete="name" aria-required="true" aria-describedby="f-name-err" value="' + esc(f.name || '') + '"><p class="err" id="f-name-err" role="alert" hidden>Digite seu nome.</p></div>' +
+      '<div class="row"><div class="field"><label for="f-street">Rua <span class="req">obrigatório</span></label><input id="f-street" name="street" autocomplete="address-line1" aria-required="true" aria-describedby="f-street-err" value="' + esc(f.street || '') + '"><p class="err" id="f-street-err" role="alert" hidden>Digite a rua.</p></div>' +
+      '<div class="field"><label for="f-num">Número <span class="req">obrigatório</span></label><input id="f-num" name="num" autocomplete="off" aria-required="true" aria-describedby="f-num-err" value="' + esc(f.num || '') + '"><p class="err" id="f-num-err" role="alert" hidden>Digite o número.</p></div></div>' +
+      '<div class="field"><label for="f-comp">Complemento <span class="opt">opcional</span></label><input id="f-comp" name="comp" autocomplete="address-line2" placeholder="Ex.: apto 4, bloco B, casa dos fundos" value="' + esc(f.comp || '') + '"></div>' +
       '<div class="field"><label for="f-bairro">Bairro <span class="req">obrigatório</span></label><input id="f-bairro" name="bairro" autocomplete="address-level3" aria-required="true" aria-describedby="f-bairro-err" value="' + esc(f.bairro || '') + '"><p class="err" id="f-bairro-err" role="alert" hidden>Digite o bairro para a gente saber onde entregar.</p></div>' +
       '<div class="field"><label for="f-hint">Deixe uma dica para o motoboy te achar rapidinho <span class="opt">opcional</span></label><input id="f-hint" name="hint" placeholder="Ex.: portão azul, ao lado da padaria" value="' + esc(f.hint || '') + '"></div>' +
       '<label class="check" for="f-loc"><input type="checkbox" id="f-loc" name="loc"' + (f.loc ? ' checked' : '') + '><span>Quero meu açaí bem geladinho, vou mandar a minha localização fixa</span></label>' +
@@ -649,9 +654,9 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
     L.push('Subtotal: ' + money(t.sub));
     L.push('Entrega: ' + (t.fee ? money(t.fee) : 'grátis'));
     L.push('*Total: ' + money(t.total) + '*');
-    var addr = (f.addr || '').trim(), bairro = (f.bairro || '').trim(), hint = (f.hint || '').trim(), note = (f.note || '').trim(), change = (f.change || '').trim();
-    if (addr || bairro || hint || f.loc || f.pay || note) L.push('');
-    if (addr) L.push('Endereço: ' + addr.replace(/\s*\n\s*/g, ', '));
+    var street = (f.street || '').trim(), num = (f.num || '').trim(), comp = (f.comp || '').trim(), bairro = (f.bairro || '').trim(), hint = (f.hint || '').trim(), note = (f.note || '').trim(), change = (f.change || '').trim();
+    if (street || bairro || hint || f.loc || f.pay || note) L.push('');
+    if (street) L.push('Endereço: ' + street + (num ? ', ' + num : '') + (comp ? ', ' + comp : ''));
     if (bairro) L.push('Bairro: ' + bairro);
     if (hint) L.push('Dica para o motoboy: ' + hint.replace(/\s*\n\s*/g, ' '));
     if (f.loc) L.push('Quero meu açaí bem geladinho, vou mandar a minha localização fixa.');
@@ -662,18 +667,19 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
   function updateSend() {
     var a = $('#send'); if (!a) return;
     a.href = 'https://wa.me/' + M.whatsapp + '?text=' + encodeURIComponent(orderText());
-    var ok = !!(S.form.bairro || '').trim();
+    var ok = !missing().length;
     a.setAttribute('aria-disabled', ok ? 'false' : 'true'); a.classList.toggle('wait', !ok);
-    if (ok) showBairroErr(false);
   }
-  function showBairroErr(on) {
-    var e = $('#f-bairro-err'), i = $('#f-bairro'); if (!e || !i) return;
+  var REQ = ['name', 'street', 'num', 'bairro'];
+  function missing() { return REQ.filter(function (k) { return !(S.form[k] || '').trim(); }); }
+  function showErr(k, on) {
+    var e = $('#f-' + k + '-err'), i = $('#f-' + k); if (!e || !i) return;
     e.hidden = !on; i.setAttribute('aria-invalid', on ? 'true' : 'false');
   }
-  function needBairro() {
-    if ((S.form.bairro || '').trim()) return false;
-    showBairroErr(true);
-    var i = $('#f-bairro'); i.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); i.focus({ preventScroll: true });
+  function needFields() {
+    var m = missing(); if (!m.length) return false;
+    REQ.forEach(function (k) { showErr(k, m.indexOf(k) >= 0); });
+    var i = $('#f-' + m[0]); i.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); i.focus({ preventScroll: true });
     return true;
   }
   function copyText(txt) {
@@ -750,12 +756,13 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
       $$('[data-pay]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-pay') === S.form.pay)); });
       $('#f-change-box').hidden = S.form.pay !== 'Dinheiro'; updateSend();
     }
-    else if (b.id === 'copy') { if (!needBairro()) copyText(orderText()); }
-    else if (b.id === 'send') { if (needBairro()) e.preventDefault(); else updateSend(); }
+    else if (b.id === 'copy') { if (!needFields()) copyText(orderText()); }
+    else if (b.id === 'send') { if (needFields()) e.preventDefault(); else updateSend(); }
   });
   document.addEventListener('input', function (e) {
     var n = e.target.name; if (!n || !e.target.closest('#form')) return;
     S.form[n] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; save(); updateSend();
+    if (REQ.indexOf(n) >= 0 && (S.form[n] || '').trim()) showErr(n, false);
   });
   window.addEventListener('hashchange', route);
   route();
