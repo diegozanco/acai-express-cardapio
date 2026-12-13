@@ -1,0 +1,35 @@
+CARDÁPIO INTERATIVO · AÇAÍ EXPRESS (dez/2026)
+
+O que é
+  Uma página de celular (site) que substitui o cardápio em PDF.
+  O cliente escolhe o copo (Açaí Tradicional, Açaí Zero ou Copo da Felicidade),
+  o tamanho e os adicionais ou um combinado, vê o resumo com o total e toca em
+  "Enviar pedido pelo WhatsApp". O WhatsApp abre com o pedido já escrito para (44) 2030-3530.
+  Funciona em qualquer celular com navegador (Android e iPhone). Não precisa instalar nada.
+
+Como colocar no ar (escolha um)
+  A) Netlify Drop (mais simples, grátis)
+     1. Abra app.netlify.com/drop no computador.
+     2. Arraste a pasta inteira "cardapio" para a página.
+     3. Copie o link que aparece (pode renomear o site nas configurações).
+  B) GitHub Pages (se preferir deixar no GitHub)
+     Peça ao ChatGPT/Codex para publicar esta pasta num repositório com GitHub Pages ativado.
+
+Depois de publicar
+  - Prévia do link no WhatsApp: no index.html, troque content="og.jpg" pelo endereço completo,
+    por exemplo content="https://SEU-LINK/og.jpg". Sem isso o link funciona, só aparece sem a foto.
+  - Teste num Android e num iPhone: monte um copo, envie para o próprio WhatsApp e confira o texto.
+
+Onde mudar preços e itens
+  Tudo está no arquivo data.js (nomes, preços em centavos, ordem das categorias e combinados).
+  As categorias do açaí, a ordem delas e a ordem dos adicionais seguem exatamente o cardápio em PDF.
+  Fotos: img/a (adicionais), img/c (combinados), img/m (marca e copos).
+
+Regras que a página já aplica
+  - Tradicional: 180 R$ 9 / 300 R$ 11 / 400 R$ 14 / 500 R$ 17. Zero: 12 / 14 / 17 / 20.
+    Copo puro (sem adicionais) custa R$ 4,00 a mais.
+  - Combinado: soma dos ingredientes + preço do copo. Maromba é feito com Açaí Zero.
+  - Copo da Felicidade: 180 R$ 9 / 300 R$ 11 / 400 R$ 14, sem açaí, base de brownie;
+    mínimo de 2 porções de creme, 1 chocolate ou fruta e 1 adicional (não vale para os combinados).
+  - Entrega grátis a partir de R$ 27,00; abaixo disso, R$ 5,00.
+  - O pedido fica guardado no celular do cliente se ele fechar a página.
