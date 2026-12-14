@@ -560,7 +560,6 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
       c.recipe.forEach(function (r) { var q = (d.items[r[0]] || 0) - r[1]; if (q > 0) d.items[r[0]] = q; else delete d.items[r[0]]; });
       d.combo = ''; save(); syncBuilder(false); toast('Combinado ' + c.name + ' saiu do copo.'); return;
     }
-    var before = clone(d);
     var items = {}; c.recipe.forEach(function (r) { items[r[0]] = r[1]; });
     if (c.zero && p === 'tradicional') {
       var z = draft('zero'); z.items = items; z.combo = cid; z.edit = -1;
@@ -571,7 +570,6 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
     }
     d.items = items; d.combo = cid; save(); syncBuilder(true);
     jump('sec-0');
-    toast('Combinado ' + c.name + ' no seu copo. Os itens já estão marcados: tire ou coloque o que quiser.', count(before.items) ? function () { S.drafts[p] = before; save(); syncBuilder(false); } : null);
   }
   function barAction(act) {
     var p = built, d = draft(p);
