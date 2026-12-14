@@ -635,38 +635,43 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
     box.innerHTML = h;
     updateSend();
   }
+  function troco(s) {
+    var raw = s.replace(/^r\$\s*/i, '').trim(), m = raw.match(/^(\d{1,6})(?:[.,](\d{1,2}))?$/);
+    if (m) return ', troco para ' + money(parseInt(m[1], 10) * 100 + (m[2] ? parseInt((m[2] + '0').slice(0, 2), 10) : 0));
+    return raw ? ', troco: ' + raw : '';
+  }
   function orderText() {
-    var f = S.form, t = totals(), L = [];
-    var name = (f.name || '').trim();
-    L.push(name ? 'Olá, meu nome é ' + name + '. Quero fazer este pedido:' : 'Olá! Quero fazer este pedido:');
+    var f = S.form, t = totals(), B = [];
+    function v(k) { return (f[k] || '').trim().replace(/\s*\n\s*/g, ' '); }
+    var name = v('name');
+    B.push([name ? 'Olá, Açaí Express! Meu nome é ' + name + ' e quero fazer este pedido:' : 'Olá, Açaí Express! Quero fazer este pedido:']);
     S.cart.forEach(function (c, i) {
-      var ds = describe(c), q = c.qty || 1;
-      L.push('');
+      var ds = describe(c), q = c.qty || 1, L = [];
       L.push('*' + (i + 1) + '. ' + (q > 1 ? q + 'x ' : '') + cupTitle(c) + '* (' + money(price(c) * q) + ')');
       if (c.p === 'felicidade') L.push('Base de brownie, sem açaí');
       if (ds.combo) L.push('Combinado ' + ds.combo.name + ': ' + ds.combo.desc.replace(/\.$/, ''));
       if (ds.combo && ds.lines.length) L.push('Extras:');
       if (!count(c.items)) L.push('- Puro, sem adicionais');
       ds.lines.forEach(function (l) { L.push('- ' + l.q + 'x ' + l.name + ' (' + money(l.cents) + ')'); });
-      if (q > 1) L.push('(' + q + ' copos iguais de ' + money(price(c)) + ')');
+      if (q > 1) L.push('(' + money(price(c)) + ' cada copo)');
+      B.push(L);
     });
-    L.push('');
-    L.push('Subtotal: ' + money(t.sub));
-    L.push('Entrega: ' + (t.fee ? money(t.fee) : 'grátis'));
-    L.push('*Total: ' + money(t.total) + '*');
-    var street = (f.street || '').trim(), num = (f.num || '').trim(), comp = (f.comp || '').trim(), bairro = (f.bairro || '').trim(), hint = (f.hint || '').trim(), note = (f.note || '').trim(), change = (f.change || '').trim();
-    if (street || bairro || hint || f.loc || f.pay || note) L.push('');
-    if (street) L.push('Endereço: ' + street + (num ? ', ' + num : '') + (comp ? ', ' + comp : ''));
-    if (bairro) L.push('Bairro: ' + bairro);
-    if (hint) L.push('Dica para o motoboy: ' + hint.replace(/\s*\n\s*/g, ' '));
-    if (f.loc) L.push('Quero meu açaí bem geladinho, vou mandar a minha localização fixa.');
-    if (f.pay) L.push('Pagamento: ' + f.pay + (f.pay === 'Dinheiro' && change ? ' (troco para R$ ' + change.replace(/^r\$\s*/i, '') + ')' : ''));
-    if (note) L.push('Observação: ' + note.replace(/\s*\n\s*/g, ' '));
-    return L.join('\n');
+    B.push(['Subtotal: ' + money(t.sub), 'Taxa de entrega: ' + (t.fee ? money(t.fee) : 'grátis'), '*Total: ' + money(t.total) + '*']);
+    var A = [], street = v('street'), num = v('num'), comp = v('comp'), bairro = v('bairro'), hint = v('hint'), note = v('note');
+    if (street || num) A.push('*Endereço:* ' + [street, num, comp].filter(Boolean).join(', '));
+    if (bairro) A.push('*Bairro:* ' + bairro);
+    if (hint) A.push('*Dica para o motoboy:* ' + hint);
+    if (A.length) B.push(A);
+    var P = [];
+    if (f.pay) P.push('*Pagamento:* ' + f.pay + (f.pay === 'Dinheiro' ? troco(v('change')) : ''));
+    if (note) P.push('*Observação:* ' + note);
+    if (P.length) B.push(P);
+    if (f.loc) B.push(['Quero meu açaí bem geladinho, vou mandar a minha localização fixa para ajudar o motoboy 👊🏻']);
+    return B.map(function (b) { return b.join('\n'); }).join('\n\n');
   }
   function updateSend() {
     var a = $('#send'); if (!a) return;
-    a.href = 'https://wa.me/' + M.whatsapp + '?text=' + encodeURIComponent(orderText());
+    a.href = 'https://api.whatsapp.com/send?phone=' + M.whatsapp + '&text=' + encodeURIComponent(orderText());
     var ok = !missing().length;
     a.setAttribute('aria-disabled', ok ? 'false' : 'true'); a.classList.toggle('wait', !ok);
   }
