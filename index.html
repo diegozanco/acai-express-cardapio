@@ -660,7 +660,7 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
     var A = [], street = v('street'), num = v('num'), comp = v('comp'), bairro = v('bairro'), hint = v('hint'), note = v('note');
     if (street || num) A.push('*Endereço:* ' + [street, num, comp].filter(Boolean).join(', '));
     if (bairro) A.push('*Bairro:* ' + bairro);
-    if (hint) A.push('*Dica para o motoboy:* ' + hint);
+    if (hint) A.push('*Referência:* ' + hint);
     if (A.length) B.push(A);
     var P = [];
     if (f.pay) P.push('*Pagamento:* ' + f.pay + (f.pay === 'Dinheiro' ? troco(v('change')) : ''));
