@@ -666,7 +666,7 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
     if (f.pay) P.push('*Pagamento:* ' + f.pay + (f.pay === 'Dinheiro' ? troco(v('change')) : ''));
     if (note) P.push('*Observação:* ' + note);
     if (P.length) B.push(P);
-    if (f.loc) B.push(['Quero meu açaí bem geladinho, vou mandar a minha localização fixa para ajudar o motoboy 👊🏻']);
+    if (f.loc) B.push(['*Quero meu açaí bem geladinho, vou mandar a minha localização fixa para ajudar o motoboy* 👊🏻']);
     return B.map(function (b) { return b.join('\n'); }).join('\n\n');
   }
   function updateSend() {
